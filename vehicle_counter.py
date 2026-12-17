@@ -57,7 +57,7 @@ def classify(area, small, large):
     return "truck"
 
 
-def run(video, line_pos, min_area, interval_s, out_prefix, show, manual_count):
+def run(video, line_pos, min_area, interval_s, out_prefix, show, manual_count, snapshot=None):
     cap = cv2.VideoCapture(video)
     if not cap.isOpened():
         raise SystemExit(f"Cannot open video: {video}")
@@ -70,6 +70,7 @@ def run(video, line_pos, min_area, interval_s, out_prefix, show, manual_count):
     tracker = CentroidTracker()
     prev_y, counted, events = {}, set(), []
     frame_no = 0
+    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
 
     while True:
         ok, frame = cap.read()
@@ -98,15 +99,18 @@ def run(video, line_pos, min_area, interval_s, out_prefix, show, manual_count):
                     })
             prev_y[oid] = c[1]
 
-        if show:
+        if show or (snapshot and frame_no == total_frames // 2):
             for x, y, w, h in boxes:
                 cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 255, 0), 2)
             cv2.line(frame, (0, line_y), (frame.shape[1], line_y), (0, 0, 255), 2)
             cv2.putText(frame, f"Count: {len(events)}", (10, 30),
                         cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 2)
-            cv2.imshow("Traffic counting", frame)
-            if cv2.waitKey(1) & 0xFF == ord("q"):
-                break
+            if snapshot and frame_no == total_frames // 2:
+                cv2.imwrite(snapshot, frame)
+            if show:
+                cv2.imshow("Traffic counting", frame)
+                if cv2.waitKey(1) & 0xFF == ord("q"):
+                    break
     cap.release()
     cv2.destroyAllWindows()
 
@@ -141,5 +145,6 @@ if __name__ == "__main__":
     p.add_argument("--out", default="results")
     p.add_argument("--show", action="store_true", help="display video window")
     p.add_argument("--manual-count", type=int, help="manually counted vehicles, to check accuracy")
+    p.add_argument("--snapshot", help="save an annotated mid-video frame to this image path")
     a = p.parse_args()
-    run(a.video, a.line, a.min_area, a.interval, a.out, a.show, a.manual_count)
+    run(a.video, a.line, a.min_area, a.interval, a.out, a.show, a.manual_count, a.snapshot)
