@@ -129,6 +129,8 @@ Tested on a 30-second synthetic video in which **30 vehicles** cross the countin
 
 ## Author
 
-**Shaik Thasmiya**: computer vision and data enthusiast who builds practical, well-documented projects that turn raw video into data people can act on.
+**Shaik Thasmiya** 
+
+computer vision and data enthusiast who builds practical, well-documented projects that turn raw video into data people can act on.
 
 🔗 GitHub: [@ShaikThasmiya26](https://github.com/ShaikThasmiya26)
